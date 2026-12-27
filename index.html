@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiq Home Services</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;color:#111;background:#f8f8f6}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background:url(background.jpg) top center/420px auto repeat}
+body:after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(255,255,255,.68)}
+.app{max-width:520px;margin:auto;padding:0 16px 90px}
+.top{position:sticky;top:0;margin:0 -16px;padding:7px 16px 9px;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);z-index:9}
+.top p{margin:6px 0 0;font-size:13px;line-height:1.25}
+.row{display:flex;justify-content:space-between;align-items:center}
+.icon{width:34px;height:34px;border-radius:50%;border:1px solid #ccc;background:#fff;font-size:16px;font-weight:bold}
+.logo{text-align:center;line-height:1}.logo b{font-size:23px}.logo span{display:block;font-size:8px;letter-spacing:3px;color:#555}
+.locBtns{display:flex;gap:8px;margin-top:7px}
+select,.useLoc{flex:1;padding:9px;border-radius:11px;font-weight:bold;font-size:13px}
+select{background:#fff;border:1px solid #bbb}.useLoc{background:#111;color:#fff;border:0;width:100%;margin-top:8px}
+.search{width:100%;margin-top:8px;padding:10px 14px;border-radius:12px;border:1px solid #ccc}
+.banner{margin-top:18px;border-radius:20px;overflow:hidden;position:relative;color:#fff;background:#111}
+.banner img{width:100%;height:175px;object-fit:cover;opacity:.7;display:block}
+.banner div{position:absolute;left:18px;bottom:16px}.banner h2{margin:0}
+h3{font-size:21px;margin:28px 0 6px}.sub{color:#555;font-size:13px;margin:0}
+.catGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 10px;margin-top:16px}
+.cat{text-align:center;font-size:12px;font-weight:bold;cursor:pointer}
+.cat img{width:100%;height:76px;object-fit:cover;border-radius:18px;display:block;margin-bottom:6px}
+.cat small{display:block;color:#666;font-weight:normal}
+.popular{display:flex;gap:14px;overflow-x:auto;padding-top:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.card{background:rgba(255,255,255,.78);border-radius:18px;overflow:hidden;min-width:205px}
+.grid .card{min-width:0}.card img{width:100%;height:120px;object-fit:cover;display:block}
+.body{padding:12px}.name{font-weight:bold;font-size:14px;min-height:40px}
+.meta{color:#555;font-size:12px}.btn{width:100%;margin-top:10px;padding:11px;border:0;border-radius:11px;background:#111;color:#fff;font-weight:bold}
+.btn:disabled{opacity:.35}
+.why{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.why div,.steps,.desc{background:rgba(255,255,255,.78);border-radius:18px;padding:18px}
+.why p,.steps p,.desc p{color:#444;font-size:14px;line-height:1.7}
+.steps,.desc{margin-top:16px}.footer{text-align:center;padding:34px;color:#555}
+.footLink{color:#111;font-weight:bold;font-size:14px;text-decoration:underline;cursor:pointer}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:rgba(255,255,255,.94);display:flex;justify-content:space-around;padding:13px;font-size:12px;font-weight:bold;z-index:8}
+.page{position:fixed;inset:0;background:rgba(255,255,255,.9);backdrop-filter:blur(16px);overflow:auto;display:none;z-index:20}
+.page.open{display:block}.inner{max-width:520px;margin:auto;padding:18px 16px 40px}
+.back{border:0;background:#111;color:#fff;padding:10px 16px;border-radius:20px;font-weight:bold}
+.form{background:#fff;border-radius:20px;padding:18px;margin-top:16px}
+.form img{width:100%;height:190px;object-fit:cover;border-radius:16px}
+.form select{width:100%;padding:14px;border:1px solid #ccc;border-radius:12px;background:#fff}
+label{display:block;font-weight:bold;font-size:13px;margin:16px 0 7px}
+input,textarea{width:100%;padding:14px;border:1px solid #ccc;border-radius:12px}
+.drawer{position:fixed;inset:0;display:none;z-index:30}.drawer.open{display:block}
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.25)}
+.panel{position:absolute;left:0;top:0;bottom:0;width:56%;background:rgba(255,255,255,.72);backdrop-filter:blur(16px);padding:22px;overflow:auto}
+.panel a{display:block;padding:15px 0;border-bottom:1px solid rgba(0,0,0,.12);color:#111;text-decoration:none;font-weight:bold}
+#mapPage{background:#fff;backdrop-filter:none;overflow:hidden;z-index:40}
+#map{position:absolute;inset:0;z-index:1}
+.mapPin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);z-index:3;font-size:42px;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.mapTop{position:absolute;top:0;left:0;right:0;z-index:4;padding:14px 16px;background:rgba(255,255,255,.94)}
+.mapBox{position:absolute;left:16px;right:16px;bottom:16px;z-index:4;max-width:488px;margin:auto;background:#fff;border-radius:18px;padding:16px;box-shadow:0 8px 30px rgba(0,0,0,.2)}
+.mapBox p{margin:6px 0 0;color:#444;font-size:14px;line-height:1.5}
+#miniMap{height:170px;border-radius:14px;border:1px solid #ccc;z-index:1}
+.locName{background:#f4f4f4;border-radius:12px;padding:12px;margin-top:8px;font-size:13px;color:#333}
+#policyPage,#termsPage{background:#fff;backdrop-filter:none;z-index:65}
+#helpPage{background:#fff;backdrop-filter:none;z-index:46}
+.policy{background:#fff;border-radius:20px;padding:22px;margin-top:16px;line-height:1.8;color:#333;font-size:15px}
+.policy h3{margin:24px 0 4px;font-size:18px;color:#111}
+#helpMsg{display:none;margin-top:22px;line-height:1.8;color:#333;font-size:15px}
+#payBox{display:none}
+.priceBox{background:#f4f4f4;border-radius:14px;padding:16px;margin-top:14px}
+.priceBox .old{text-decoration:line-through;color:#888;font-size:16px}
+.priceBox .new{font-size:26px;font-weight:bold}
+.offer{display:inline-block;background:#111;color:#fff;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:bold;margin-left:8px}
+.profRow{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #eee;font-size:15px}
+.profRow span{color:#666}.profRow b{text-align:right}
+#notAvail{display:none;background:#f4f4f4;border-radius:14px;padding:16px;margin-top:14px;font-weight:bold;text-align:center}
+#locPopup{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;width:250px;background:rgba(255,255,255,.72);backdrop-filter:blur(14px);border:1px solid rgba(0,0,0,.12);border-radius:18px;padding:18px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.18)}
+#locPopup b{font-size:15px}
+#loginPage{background:#fff;backdrop-filter:none;z-index:50}
+.loginInner{max-width:520px;margin:auto;padding:0 22px 40px}
+.loginInner>img{width:100%;height:40vh;object-fit:cover;object-position:top center;display:block}
+.loginInner label{margin-top:18px}
+.otpRow{display:flex;gap:9px}.otpRow input{flex:1}
+.otpRow button{padding:0 18px;border:1px solid #111;background:#fff;border-radius:12px;font-weight:bold}
+</style></head><body>
+
+<div id="locPopup"><b>Please Set Your Location</b>
+<button class="btn" style="padding:12px" onclick="locPopup.style.display='none';useLoc()">OK</button></div>
+
+<div class="page" id="loginPage"><div class="loginInner">
+<img src="quiq-login.png" alt="Quiq Home Services">
+<label>Your Name</label><input id="loginName" placeholder="Enter your name">
+<label>Mobile Number</label><input id="loginPhone" type="tel" maxlength="10" placeholder="Enter 10 digit mobile number">
+<label>OTP</label><div class="otpRow"><input id="loginOtp" type="tel" maxlength="4" placeholder="Enter OTP">
+<button onclick="sendOtp()">Send OTP</button></div>
+<button class="btn" style="padding:16px;background:#000" onclick="doLogin()">Continue</button>
+<p style="text-align:center;color:#666;font-size:12px">By continuing, you agree to our <b style="color:#111;text-decoration:underline" onclick="openTerms()">Terms and Conditions</b> and <b style="color:#111;text-decoration:underline" onclick="openPolicy()">Policy</b>.</p>
+</div></div>
+
+<div class="page" id="termsPage"><div class="inner">
+<button class="back" onclick="closePage('termsPage')">Back</button>
+<h2>Terms and Conditions</h2>
+<div class="policy">
+<p><b>Welcome to Quiq Home Services.</b> By using our website and booking a service, you agree to these Terms and Conditions.</p>
+<h3>Booking</h3><p>You can book a service by choosing a category, selecting a service and sharing your name, mobile number, location and full address. Please share correct details so that our team can reach you on time.</p>
+<h3>Service at Your Home</h3><p>Our verified professional will visit your home at the selected date and time. Please make sure that someone is available at home during the service.</p>
+<h3>Payment</h3><p>Please do not pay anything before the service is completed. Payment will be taken only after the service is done and you are satisfied with the work. There are no hidden charges.</p>
+<h3>Warranty</h3><p>After the service, you will receive a 3 month warranty on the service provided, as per the warranty terms. If the same problem returns within 3 months, our team will be happy to support you.</p>
+<h3>Reschedule and Cancellation</h3><p>If your plan changes, you may reschedule or cancel your booking by informing our team. We will always try our best to adjust as per your convenience.</p>
+<h3>Your Responsibility</h3><p>We kindly request you to provide a safe and clear working space for the professional, and to inform our team in advance about any special requirement at your home.</p>
+<h3>Changes to These Terms</h3><p>Quiq Home Services may update these Terms and Conditions from time to time. The latest version will always be available on this page.</p>
+<p><b>Quiq Home Services. Quiq for Quick Work.</b></p>
+</div></div></div>
+
+<div class="page" id="policyPage"><div class="inner">
+<button class="back" onclick="closePage('policyPage')">Back</button>
+<h2>Our Policy</h2>
+<div class="policy">
+<p><b>Welcome to Quiq Home Services.</b> Our policy is simple and clear. We believe in honest work, complete transparency and your full satisfaction.</p>
+<h3>Do Not Pay Before the Service</h3><p>Please do not pay anything before your service is completed. Paying in advance is against our company policy. If anyone asks you for money before the work is done, please do not pay and inform our team immediately.</p>
+<h3>Payment After Service Only</h3><p>Payment will be taken only after the service is completed at your home and you are satisfied with the work.</p>
+<h3>No Hidden Charges</h3><p>There are no hidden charges at Quiq. Whatever is discussed with you will be clear before the work begins. You will always know what you are paying for.</p>
+<h3>Complete Transparency</h3><p>We maintain complete transparency in our services and in our payments. Our professionals will explain the work, the problem and the solution clearly before starting.</p>
+<h3>3 Month Service Warranty</h3><p>After the service, you get a 3 month warranty on the service provided. If the same problem comes back within 3 months, our team will support you as per the warranty terms.</p>
+<h3>Verified Professionals</h3><p>Every professional sent to your home is verified by our team. Your safety and comfort are our first priority.</p>
+<h3>Reschedule and Cancellation</h3><p>If your plan changes, you can reschedule or cancel your booking by informing our team. We will always try to adjust as per your convenience.</p>
+<h3>Our Promise</h3><p>From booking to service completion and warranty support, our team will handle every step quickly and professionally, so you can enjoy a smooth and worry-free experience.</p>
+<p><b>Quiq Home Services. Quiq for Quick Work.</b></p>
+</div></div></div>
+
+<div class="page" id="helpPage"><div class="inner">
+<button class="back" onclick="closePage('helpPage')">Back</button>
+<h2>Help and Support</h2>
+<p>We are sorry for the inconvenience. Please share the details below, and our team will be happy to help you.</p>
+<div class="form">
+<label>Which Category</label>
+<select id="helpCat"><option value="">Select Category</option><option>AC</option><option>Cleaning</option><option>Microwave Repair</option><option>Painting</option><option>Shifting</option><option>Salon and Mehendi</option><option>Pest Control</option><option>Appliance Repair</option><option>Interior</option><option>CCTV and Security</option><option>Car</option><option>Laundry</option><option>Plumber and Electrician</option><option>Furniture</option><option>Other</option></select>
+<label>What Is Your Issue Related To?</label>
+<select id="helpStatus" onchange="helpChange()"><option value="">Select</option><option>My Service Has Been Completed</option><option>My Service Is Still Pending</option><option>Related to Prices and Charges</option><option>Related to Warranty</option><option>Other</option></select>
+<label id="helpDateLabel">Service Date</label><input id="helpDate" placeholder="Example: 28 Dec 2026">
+<div id="payBox"><label>How Did You Pay?</label>
+<select id="helpPay"><option value="">Select</option><option>Online</option><option>Cash</option></select></div>
+<label>Client ID</label><input id="helpClient" placeholder="Enter your Client ID">
+<label>How Much Did You Pay?</label><input id="helpPaid" placeholder="Example: 499">
+<label>Name of the Professional Who Visited</label><input id="helpPro" placeholder="Enter the professional's name">
+<label>Please Describe Your Issue</label>
+<textarea id="helpIssue" rows="4" placeholder="Please write your issue here in your own words"></textarea>
+<button class="btn" style="padding:16px" onclick="sendHelp()">Confirm and Send</button>
+<div id="helpMsg">
+<p><b>Thank you. Your complaint has been confirmed and received by our team. Our staff will contact you very soon. Please do not worry, your problem will be solved. We are here for you.</b></p>
+<p style="margin-top:26px">We kindly request you not to send the same issue again and again. Please wait patiently, our staff will call you shortly.</p>
+</div>
+</div></div></div>
+
+<div class="page" id="profilePage"><div class="inner">
+<button class="back" onclick="closePage('profilePage')">Back</button>
+<h2>My Profile</h2>
+<div class="form" id="profileBox"></div>
+</div></div>
+
+<div class="page" id="mapPage">
+<div id="map"></div><div class="mapPin">📍</div>
+<div class="mapTop"><button class="back" onclick="closePage('mapPage')">Back</button>
+<h2 style="margin:12px 0 0">Set your location</h2>
+<p style="margin:5px 0 0;color:#555">Move the map. Keep the pin on your street or home.</p></div>
+<div class="mapBox"><b id="mapAddr">Finding your area...</b>
+<p id="mapSub">Set the point and press Confirm.</p>
+<button class="btn" style="padding:15px" onclick="goMyLoc()">Set My Location</button>
+<button class="btn" style="padding:15px;background:#fff;color:#111;border:1px solid #ccc" onclick="confirmLoc()">Confirm Location</button>
+</div></div>
+
+<div class="drawer" id="drawer"><div class="shade" onclick="menu(0)"></div>
+<div class="panel"><h2>Quiq</h2><p>Home Services</p>
+<a href="#" onclick="menu(0);return false">Home</a>
+<a href="#" onclick="menu(0);openCat('Appliance Repair');return false">Appliance Repair</a>
+<a href="#" onclick="menu(0);openCat('Cleaning');return false">Home Cleaning</a>
+<a href="#" onclick="menu(0);openCat('Salon and Mehendi');return false">Salon</a>
+<a href="#" onclick="menu(0);bookings();return false">My Bookings</a>
+<a href="#" onclick="menu(0);openProfile();return false">Profile</a>
+<a href="#" onclick="menu(0);openHelp();return false">Help and Support</a>
+<a href="#" onclick="menu(0);openPolicy();return false">Our Policy</a>
+<a href="#" onclick="menu(0);logout();return false">Logout</a></div></div>
+
+<div class="page" id="appPage"><div class="inner">
+<button class="back" onclick="closePage('appPage')">Back</button>
+<h2>Appliance Repair</h2><p>Choose an appliance to view its services.</p>
+<div class="grid" id="appGrid"></div></div></div>
+
+<div class="page" id="catPage"><div class="inner">
+<button class="back" onclick="backCat()">Back</button>
+<h2 id="catTitle"></h2><p id="catSub"></p>
+<div class="grid" id="catList"></div></div></div>
+
+<div class="page" id="bookPage"><div class="inner">
+<button class="back" onclick="closePage('bookPage')">Back</button>
+<h2>Book Service</h2><p>Book your service and relax. Our team will handle every step quickly and professionally, from booking to service completion and warranty support, so you can enjoy a smooth and worry-free experience.</p>
+<div class="form"><img id="bookImg" onerror="err(this)"><h3 id="bookName"></h3>
+<div class="priceBox" id="priceBox"></div>
+<div id="notAvail">Service Not Available in This City</div>
+<label>Your Name</label><input id="custName" placeholder="Enter your name">
+<label>Mobile Number</label><input id="custPhone" type="tel" maxlength="10" placeholder="Enter 10 digit mobile number">
+<label>Your Location</label><div id="miniMap"></div><div class="locName" id="bookLoc">Location not set. Please set your location on the home page.</div>
+<label>Full Address</label><textarea id="custAddress" rows="3" placeholder="House no, street, area, city"></textarea>
+<label>Date (Optional)</label><input id="bookDate" placeholder="Example: 28 Dec 2026">
+<label>Time (Optional)</label><input id="bookTime" placeholder="Example: 2:00 PM">
+<button class="btn" id="confirmBtn" style="padding:16px" onclick="confirmBook()">Confirm Booking</button>
+</div></div></div>
+
+<div class="page" id="myPage"><div class="inner">
+<button class="back" onclick="closePage('myPage')">Back</button>
+<h2>My Bookings</h2><p>All your bookings will appear here.</p>
+<div id="bookingList"></div></div></div>
+
+<div class="app">
+<header class="top">
+<div class="row"><button class="icon" onclick="menu(1)">☰</button>
+<div class="logo"><b>Quiq</b><span>HOME SERVICES</span></div>
+<button class="icon">Q</button></div>
+<p><b id="locText">Select Location</b><br><small id="locSub">Service at your home</small></p>
+<div class="locBtns">
+<select id="stateSel" onchange="setState(this.value)"><option value="">Select State</option></select>
+<select id="citySel" onchange="setCity(this.value)"><option value="">Select City</option></select></div>
+<button class="useLoc" id="locBtn" onclick="useLoc()">Use My Location</button>
+<input class="search" id="search" placeholder="Search for AC service, cleaning, plumber">
+</header>
+
+<div class="banner"><img src="fullhomedeepclean.jpg" onerror="err(this)">
+<div><h2>Home services, made simple.</h2><p>Book trusted professionals. Services at your doorstep.</p></div></div>
+
+<h3 id="cats">What are you looking for?</h3>
+<p class="sub">Choose a category to view its services.</p>
+<div class="catGrid" id="catGrid"></div>
+
+<h3>Popular Services</h3><p class="sub">Most booked services.</p>
+<div class="popular" id="popular"></div>
+
+<h3>Offers For You</h3>
+<div class="grid">
+<div class="card" onclick="openCat('Cleaning')"><img src="fullhomedeepclean.jpg" onerror="err(this)"><div class="body"><div class="name">Full Home Cleaning</div><div class="meta">Deep clean for your home</div></div></div>
+<div class="card" onclick="openCat('AC')"><img src="acservice.jpg" onerror="err(this)"><div class="body"><div class="name">AC Service</div><div class="meta">Cooling, repair and service</div></div></div>
+<div class="card" onclick="openCat('Salon and Mehendi')"><img src="bridalmakeup.jpg" onerror="err(this)"><div class="body"><div class="name">Salon At Home</div><div class="meta">Facial, makeup and mehendi</div></div></div>
+<div class="card" onclick="openCat('Painting')"><img src="wallpainting.jpg" onerror="err(this)"><div class="body"><div class="name">Home Painting</div><div class="meta">Fresh colour for every room</div></div></div>
+</div>
+
+<h3>Why Quiq?</h3>
+<div class="why">
+<div><b>Verified Professionals</b><p>Every professional is verified before being assigned.</p></div>
+<div><b>Committed to Quality</b><p>We are committed to quality work, careful service and a professional experience at every step.</p></div>
+<div><b>On Time Service</b><p>Service at your selected date and time.</p></div>
+<div><b>Easy Booking</b><p>Choose a category, choose a service, confirm your booking.</p></div>
+</div>
+
+<h3>How It Works</h3>
+<div class="steps">
+<p><b>1. Choose a Category</b><br>Open AC, Cleaning, Salon, or any service you need.</p>
+<p><b>2. Book a Service</b><br>Enter your name, mobile number, address, date and time.</p>
+<p><b>3. Relax at Home</b><br>Book your service and relax at home. Our trained professional will arrive at your doorstep and complete the work with care, while our team supports you at every step.</p>
+</div>
+
+<h3>Welcome to Quiq Home Services</h3>
+<div class="desc">
+<p>Thank you for choosing Quiq. We are delighted to bring trusted, professional home services right to your doorstep. From cleaning and appliance repair to salon, painting and shifting, our verified experts are here to make your home comfortable, clean and worry free.</p>
+<p>Simply choose a service, select a date and time that suits you, and relax. Our professional will provide you doorstep services and complete the work with care. Honest service, clear communication and complete transparency at every step.</p>
+<p>Your home deserves the best, and we are honoured to serve you.</p>
+</div>
+
+<div class="footer"><b>Quiq</b><p>Home Services<br>Professional service, at your home.</p>
+<p><span class="footLink" onclick="openPolicy()">Our Policy</span> &nbsp;|&nbsp; <span class="footLink" onclick="openHelp()">Help and Support</span></p></div>
+</div>
+
+<nav class="nav"><span onclick="scrollTo({top:0,behavior:'smooth'})">Home</span>
+<span onclick="document.getElementById('cats').scrollIntoView({behavior:'smooth'})">Services</span>
+<span onclick="bookings()">Bookings</span><span onclick="openProfile()">Profile</span></nav>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+let navStack=[];
+function openEl(el){drawer.classList.remove("open");if(el.classList.contains("open"))return;el.classList.add("open");navStack.push(el.id);history.pushState({page:el.id},"")}
+function closeEl(id){let el=document.getElementById(id);if(!el.classList.contains("open"))return;
+if(navStack[navStack.length-1]==id){history.back()}else{el.classList.remove("open");navStack=navStack.filter(x=>x!=id)}}
+window.onpopstate=function(){let id=navStack.pop();if(id)document.getElementById(id).classList.remove("open");checkPopup()};
+const serviceStates=["Karnataka","Andhra Pradesh"];
+const stateCities={"Karnataka":["Bengaluru","Mysuru","Mangaluru","Hubballi","Belagavi","Kalaburagi","Davanagere","Ballari"],"Andhra Pradesh":["Visakhapatnam","Vijayawada","Guntur","Nellore","Kurnool","Rajahmundry","Tirupati","Kakinada"],"Tamil Nadu":["Chennai","Coimbatore","Madurai","Salem","Tiruchirappalli"],"Telangana":["Hyderabad","Warangal","Karimnagar","Nizamabad"],"Kerala":["Kochi","Thiruvananthapuram","Kozhikode","Thrissur"],"Delhi":["Delhi"],"Maharashtra":["Mumbai","Pune","Nagpur","Nashik"],"West Bengal":["Kolkata","Howrah","Siliguri"],"Gujarat":["Ahmedabad","Surat","Vadodara","Rajkot"],"Rajasthan":["Jaipur","Jodhpur","Udaipur","Kota"],"Uttar Pradesh":["Lucknow","Kanpur","Agra","Varanasi","Noida"]};
+stateSel.innerHTML='<option value="">Select State</option>'+Object.keys(stateCities).map(s=>`<option>${s}</option>`).join("");
+function setState(s){citySel.innerHTML='<option value="">Select City</option>'+(stateCities[s]||[]).map(c=>`<option>${c}</option>`).join("");
+if(s)localStorage.setItem("quiqState",s)}
+function setCity(c){if(!c)return;locText.innerText=c+", "+stateSel.value;locSub.innerText="Service at your home";
+localStorage.setItem("quiqLocation",locText.innerText);localStorage.setItem("quiqState",stateSel.value);
+localStorage.removeItem("quiqLatLng");locPopup.style.display="none"}
+function serviceAvailable(){let s=localStorage.getItem("quiqState");return !s||serviceStates.includes(s)}
+function checkPopup(){if(localStorage.getItem("quiqUser")&&!localStorage.getItem("quiqLocation")&&!navStack.length)locPopup.style.display="block";
+else locPopup.style.display="none"}
+setInterval(checkPopup,15000);
+const files="1bhkshifting 1roompainting 2bhkshifting accoolingproblem acgasrefill acinstallation acrepair acservice acuninstallation acwaterleakagerepair alarmsystem antcontrol arabicmehendi autoignitionproblem balconyclean balconydesign bathroomclean bathroompestcontrol batterybackupproblem batteryreplacement batterywatertopup beardtrimshave bedbugcontrol bedrepair bedroominterior bedsheettowel biometricattendance birdspikesinstallation blanketcurtainwashing blazerdryclean bloodpressurecheck boilergeyserinstallation bridalmakeup bridalmehendi bridalpackage bridesmaidmehendi brushpainting burnernotworking caracrepair carbatterreplacement cardentingpainting cargeneralservice carpetclean carwashingdetailing cctvinstallation cctvrepair chandelierinstallation chimneybuttonproblem chimneycleaning chimneyfiltercleaning chimneyinstallation chimneymotorproblem chimneynoiseproblem chimneynotworking chimneyrepair chimneyservice chimneysuctionproblem clean cleaning cleaningservices cleanup cockroachcontrol comboclean commercialpestcontrol completepestcontrol computertable curtainrodinstallation doorlockinstallation doorrepair doubleroomclean drainblock drycleaning dvrnvrsetup electrician facial falseceiling fanrepair flamelowproblem flushtankrepair fridgedeepcleaning fridgedoorproblem fridgegasrefill fridgenoiseproblem fridgenotcooling fridgenotturningon fridgerepair fridgeservice fridgewaterleakage fullhandmehendi fullhomedeepclean fullhomepainting fullhomepestcontrol fullhomeshifting furnitureassembly furniturerepair furnitureshifting gasleakageproblem gasstovecleaning gasstoveinstallation gasstoverepair gasstoveservice generalpestcontrol geysercleaning geyserelementproblem geyserinstallation geysernotheating geysernotturningon geyserrepair geyserservice geyserthermostatproblem geyseruninstallation geyserwaterleakage hairspa hobrepair homecctvsetup homecleaning homeinteriordesign intercityshifting inverterinstallation inverternoiseproblem inverternotworking inverterrepair inverterservice inverteruninstallation ipcamerainstallation karwachauthmehendi kitchencabinetrepair kitchenclean kitchenpestcontrol knobproblem lightinstallation livingroominterior loadingunloading localshifting manicure mcbrepair metalpainting microwavebuttonproblem microwavecleaning microwavedisplayproblem microwavedoorrepair microwavemakingnoise microwavenotheating microwavenotturningon microwaveplatenotrotating microwaverepair microwavesparkingproblem modularkitchen mosquitocontrol officeshifting packingservice pedicure pipeleakagerepair plumber poojaroomdesign ratcontrol rentalpainting rofilterchange roinstallation rolowwaterflow romotorpumpproblem ronotworking rorepair roservice rouninstallation rowaterleakage rowatertasteproblem shoebagcleaning shopcctvsetup showerinstallation simplemehendi singleroomclean smartlockinstallation sofaclean staircaseclean stencilpainting switchsocketrepair tablechairrepair taprepair termitecontrol texturepainting threading toiletinstallation tvdisplayproblem tvhdmiproblem tvinstallation tvnotturningon tvpictureproblem tvremoteproblem tvservice tvsoundproblem tvuninstallation tvunitdesign unpackingservice upsrepair videodoorphone wallpainting wallpaneldesign wallputtyprimer wardrobedesign wardroberepair washbasininstallation washfold washingmachinedeepcleaning washingmachinedoorproblem washingmachinedrainproblem washingmachineinstallation washingmachinenoise washingmachinenotspinning washingmachinenotworking washingmachinerepair washingmachineservice washingmachinewaterleakage washiron waterproofing waxing windowrepair woodpaintingpolish".split(" ").map(x=>x+".jpg");
+const imgFix={"bridalpackage.jpg":"bridalmakeup.jpg","chandelierinstallation.jpg":"lightinstallation.jpg","curtainrodinstallation.jpg":"windowrepair.jpg","bedsheettowel.jpg":"washfold.jpg","blazerdryclean.jpg":"drycleaning.jpg","carbatterreplacement.jpg":"cargeneralservice.jpg"};
+function err(i){let f=i.getAttribute("src");if(!i.dataset.f&&imgFix[f]){i.dataset.f=1;i.src=imgFix[f]}else{i.onerror=null;i.src="homecleaning.jpg"}}
+function title(f){let s=f.replace(".jpg","");const w=["washingmachine","deepcleaning","deepclean","uninstallation","installation","gasstove","waterproofing","biometric","attendance","chandelier","curtainrod","smartlock","doorlock","videodoorphone","falseceiling","wallpanel","wallputty","modularkitchen","poojaroom","livingroom","bedroom","bathroom","balcony","staircase","kitchen","furniture","assembly","shifting","intercity","loading","unloading","unpacking","packing","package","painting","polish","texture","stencil","rental","brush","metal","wood","wall","home","full","room","single","double","bhk","cleaning","cleanup","clean","service","services","repair","problem","cooling","leakage","water","gas","refill","battery","batter","replacement","backup","topup","burner","flame","auto","ignition","knob","hob","chimney","suction","filter","motor","noise","button","display","remote","picture","sound","hdmi","fridge","geyser","boiler","element","thermostat","heating","microwave","sparking","drain","inverter","ups","mcb","switch","socket","electrician","plumber","pipe","tap","shower","toilet","washbasin","flushtank","block","fan","light","door","window","bed","sheet","towel","table","chair","computer","cabinet","sofa","carpet","curtain","blanket","shoebag","dryclean","washfold","washiron","bridal","bridesmaid","makeup","facial","hairspa","waxing","threading","manicure","pedicure","beard","trim","shave","mehendi","arabic","karwachauth","simple","hand","pest","bug","control","cockroach","mosquito","termite","ant","rat","bird","spikes","commercial","general","complete","cctv","camera","ip","dvr","nvr","setup","alarm","system","shop","car","denting","detailing","blood","pressure","check","ro","tv","ac","not","working","turning","on","taste","flow","pump","blazer","combo","office","local","design","interior","unit","primer","wardrobe","low","1","2"];
+let out="",i=0;while(i<s.length){let m=w.find(x=>s.startsWith(x,i));if(m){out+=m+" ";i+=m.length}else{out+=s[i];i++}}
+return out.trim().replace(/\b\w/g,c=>c.toUpperCase()).replace(/\bAc\b/g,"AC").replace(/\bTv\b/g,"TV").replace(/\bRo\b/g,"RO").replace(/\bCctv\b/g,"CCTV").replace(/\bBhk\b/g,"BHK").replace(/Washingmachine/g,"Washing Machine").replace(/Deepcleaning/g,"Deep Cleaning").replace(/Deepclean/g,"Deep Clean").replace(/Gasstove/g,"Gas Stove").replace(/Dryclean Ing/g,"Dry Cleaning").replace(/Dryclean/g,"Dry Clean").replace(/Washfold/g,"Wash and Fold").replace(/Washiron/g,"Wash and Iron").replace(/Hairspa/g,"Hair Spa").replace(/Falseceiling/g,"False Ceiling").replace(/Wallpanel/g,"Wall Panel").replace(/Wallputty/g,"Wall Putty").replace(/Modularkitchen/g,"Modular Kitchen").replace(/Poojaroom/g,"Pooja Room").replace(/Livingroom/g,"Living Room").replace(/Curtainrod/g,"Curtain Rod").replace(/Smartlock/g,"Smart Lock").replace(/Doorlock/g,"Door Lock").replace(/Videodoorphone/g,"Video Door Phone").replace(/Flushtank/g,"Flush Tank").replace(/Washbasin/g,"Wash Basin").replace(/Karwachauth/g,"Karwa Chauth").replace(/Car Batter Replacement/g,"Car Battery Replacement").replace(/Batter /g,"Battery ")}
+function price(f){let s=f;
+if(s.includes("bridalpackage"))return 14999;if(s.includes("bridalmakeup"))return 8999;if(s.includes("bridalmehendi"))return 4999;
+if(s.includes("fullhomeshifting"))return 12999;if(s.includes("2bhkshifting"))return 8999;if(s.includes("1bhkshifting"))return 5999;if(s.includes("intercityshifting"))return 15999;if(s.includes("officeshifting"))return 14999;
+if(s.includes("fullhomepainting"))return 24999;if(s.includes("1roompainting"))return 4999;if(s.includes("wallpainting"))return 3999;
+if(s.includes("fullhomedeepclean"))return 3999;if(s.includes("homecleaning"))return 2499;if(s.includes("kitchenclean"))return 1499;if(s.includes("bathroomclean"))return 499;if(s.includes("sofaclean"))return 999;if(s.includes("carpetclean"))return 799;
+if(s.includes("acgasrefill"))return 2499;if(s.includes("acinstallation"))return 1499;if(s.includes("acuninstallation"))return 799;if(s.startsWith("ac"))return 599;
+if(s.includes("gasrefill"))return 1999;if(s.includes("deepclean"))return 999;
+if(s.includes("cctvinstallation"))return 4999;if(s.includes("smartlock"))return 1499;if(s.includes("videodoorphone"))return 1999;if(s.includes("biometric"))return 2499;
+if(s.includes("pestcontrol")||s.includes("control"))return 1299;
+if(s.includes("facial"))return 999;if(s.includes("waxing"))return 699;if(s.includes("hairspa"))return 799;if(s.includes("manicure")||s.includes("pedicure"))return 499;if(s.includes("mehendi"))return 599;if(s.includes("threading"))return 99;if(s.includes("beard"))return 199;
+if(s.includes("cargeneralservice"))return 3999;if(s.includes("carwashing"))return 999;if(s.includes("cardenting"))return 4999;if(s.startsWith("car"))return 1499;
+if(s.includes("dryclean"))return 299;if(s.includes("washiron"))return 199;if(s.includes("washfold"))return 149;
+if(s.includes("installation"))return 499;if(s.includes("uninstallation"))return 399;
+if(s.includes("plumber")||s.includes("electrician"))return 299;
+if(s.includes("repair")||s.includes("problem")||s.includes("notworking")||s.includes("notturning")||s.includes("leakage"))return 399;
+if(s.includes("clean"))return 699;if(s.includes("service"))return 499;
+return 499}
+function card(f){return `<div class="card"><img src="${f}" onerror="err(this)"><div class="body"><div class="name">${title(f)}</div><div class="meta">Verified professional</div><button class="btn" onclick="openBook('${f}')">Book Now</button></div></div>`}
+popular.innerHTML=["acservice.jpg","fullhomedeepclean.jpg","bathroomclean.jpg","sofaclean.jpg","facial.jpg","plumber.jpg","electrician.jpg","wallpainting.jpg"].map(card).join("");
+const pre=p=>files.filter(f=>f.startsWith(p));
+const list=a=>a.map(x=>x+".jpg");
+const appliances={"Fridge":pre("fridge"),"Washing Machine":pre("washingmachine"),"Microwave":pre("microwave"),"Geyser":[...pre("geyser"),"boilergeyserinstallation.jpg"],"Chimney":pre("chimney"),"Inverter and Battery":[...pre("inverter"),...pre("battery"),"upsrepair.jpg"],"TV":pre("tv").filter(f=>f!="tvunitdesign.jpg"),"RO Water Purifier":pre("ro"),"Gas Stove and Hob":[...pre("gasstove"),...list(["hobrepair","burnernotworking","flamelowproblem","autoignitionproblem","knobproblem","gasleakageproblem"])],"Fan and MCB":list(["fanrepair","mcbrepair"])};
+const appImg={"Fridge":"fridgerepair.jpg","Washing Machine":"washingmachinerepair.jpg","Microwave":"microwaverepair.jpg","Geyser":"geyserrepair.jpg","Chimney":"chimneyrepair.jpg","Inverter and Battery":"inverterrepair.jpg","TV":"tvservice.jpg","RO Water Purifier":"roservice.jpg","Gas Stove and Hob":"gasstoverepair.jpg","Fan and MCB":"fanrepair.jpg"};
+appGrid.innerHTML=Object.keys(appliances).map(n=>`<div class="card" onclick="openApp('${n}')"><img src="${appImg[n]}" onerror="err(this)"><div class="body"><div class="name">${n}</div><div class="meta">${appliances[n].length} services</div></div></div>`).join("");
+const cats={"AC":pre("ac"),"Cleaning":list(["balconyclean","bathroomclean","carpetclean","clean","cleaning","cleaningservices","cleanup","comboclean","doubleroomclean","fullhomedeepclean","homecleaning","kitchenclean","singleroomclean","sofaclean","staircaseclean"]),"Microwave Repair":pre("microwave"),"Painting":list(["1roompainting","brushpainting","fullhomepainting","metalpainting","rentalpainting","stencilpainting","texturepainting","wallpainting","wallputtyprimer","waterproofing","woodpaintingpolish"]),"Shifting":list(["1bhkshifting","2bhkshifting","fullhomeshifting","furnitureshifting","intercityshifting","loadingunloading","localshifting","officeshifting","packingservice","unpackingservice"]),"Salon and Mehendi":list(["arabicmehendi","beardtrimshave","bridalmakeup","bridalmehendi","bridalpackage","bridesmaidmehendi","facial","fullhandmehendi","hairspa","karwachauthmehendi","manicure","pedicure","simplemehendi","threading","waxing"]),"Pest Control":list(["antcontrol","bathroompestcontrol","bedbugcontrol","cockroachcontrol","commercialpestcontrol","completepestcontrol","fullhomepestcontrol","generalpestcontrol","kitchenpestcontrol","mosquitocontrol","ratcontrol","termitecontrol"]),"Appliance Repair":Object.values(appliances).flat(),"Interior":list(["balconydesign","bedroominterior","computertable","falseceiling","homeinteriordesign","kitchencabinetrepair","livingroominterior","modularkitchen","poojaroomdesign","tvunitdesign","wallpaneldesign","wardrobedesign"]),"CCTV and Security":list(["alarmsystem","biometricattendance","birdspikesinstallation","cctvinstallation","cctvrepair","doorlockinstallation","dvrnvrsetup","homecctvsetup","ipcamerainstallation","shopcctvsetup","smartlockinstallation","videodoorphone"]),"Car":pre("car").filter(f=>f!="carpetclean.jpg"),"Laundry":list(["bedsheettowel","blanketcurtainwashing","blazerdryclean","drycleaning","shoebagcleaning","washfold","washiron"]),"Plumber and Electrician":list(["chandelierinstallation","curtainrodinstallation","doorrepair","drainblock","electrician","flushtankrepair","lightinstallation","pipeleakagerepair","plumber","showerinstallation","switchsocketrepair","taprepair","toiletinstallation","washbasininstallation","windowrepair"]),"Furniture":list(["bedrepair","furnitureassembly","furniturerepair","tablechairrepair","wardroberepair"])};
+const catImg={"AC":"acservice.jpg","Cleaning":"homecleaning.jpg","Microwave Repair":"microwaverepair.jpg","Painting":"wallpainting.jpg","Shifting":"fullhomeshifting.jpg","Salon and Mehendi":"facial.jpg","Pest Control":"fullhomepestcontrol.jpg","Appliance Repair":"fridgerepair.jpg","Interior":"homeinteriordesign.jpg","CCTV and Security":"cctvinstallation.jpg","Car":"cargeneralservice.jpg","Laundry":"washiron.jpg","Plumber and Electrician":"plumber.jpg","Furniture":"furniturerepair.jpg"};
+catGrid.innerHTML=Object.keys(cats).map(c=>`<div class="cat" onclick="openCat('${c}')"><img src="${catImg[c]}" onerror="err(this)">${c}<small>${c=="Appliance Repair"?"10 appliances":cats[c].length+" services"}</small></div>`).join("");
+let fromApp=false;
+function show(name,l){catTitle.innerText=name;catSub.innerText=l.length+" services available";catList.innerHTML=l.map(card).join("");openEl(catPage);catPage.scrollTop=0}
+function openCat(n){drawer.classList.remove("open");if(n=="Appliance Repair"){openEl(appPage);return}fromApp=false;show(n,cats[n])}
+function openApp(n){fromApp=true;show(n,appliances[n])}
+function backCat(){closeEl("catPage");fromApp=false}
+function closePage(id){closeEl(id)}
+function openPolicy(){drawer.classList.remove("open");openEl(policyPage);policyPage.scrollTop=0}
+function openTerms(){openEl(termsPage);termsPage.scrollTop=0}
+function openHelp(){drawer.classList.remove("open");helpMsg.style.display="none";openEl(helpPage);helpPage.scrollTop=0}
+function helpChange(){let v=helpStatus.value;
+helpDateLabel.innerText=v=="My Service Is Still Pending"?"Booking Date":"Service Date";
+payBox.style.display=v=="Related to Prices and Charges"?"block":"none"}
+function sendHelp(){if(!helpCat.value||!helpStatus.value||!helpIssue.value.trim()){alert("Please select the category, select what your issue is related to, and describe your issue.");return}
+if(helpStatus.value=="Related to Prices and Charges"&&!helpPay.value){alert("Please select how you paid, Online or Cash.");return}
+let all=JSON.parse(localStorage.getItem("quiqComplaints")||"[]");
+all.unshift({category:helpCat.value,relatedTo:helpStatus.value,date:helpDate.value.trim(),paidBy:helpPay.value,clientId:helpClient.value.trim(),paid:helpPaid.value.trim(),professional:helpPro.value.trim(),issue:helpIssue.value.trim()});
+localStorage.setItem("quiqComplaints",JSON.stringify(all));
+helpMsg.style.display="block";helpMsg.scrollIntoView({behavior:"smooth"})}
+function menu(o){drawer.classList.toggle("open",!!o)}
+search.onkeydown=e=>{if(e.key!="Enter")return;let q=search.value.toLowerCase().replaceAll(" ","");if(!q)return;fromApp=false;let l=files.filter(f=>f.includes(q));show("Search Result",l);catSub.innerText=l.length+" services found";if(!l.length)catList.innerHTML="<p>No service found.</p>"};
+let service="",serviceFile="",bookPrice=0,finalPrice=0,miniMapObj=null,miniMarker=null;
+function firstOffer(phone){let all=JSON.parse(localStorage.getItem("quiqBookings")||"[]");
+return !all.some(b=>b.phone==phone)}
+function showPrice(){let user=JSON.parse(localStorage.getItem("quiqUser")||"null");
+let phone=(custPhone.value.trim()||(user?user.phone:""));
+let offer=phone?firstOffer(phone):true;
+finalPrice=offer?Math.round(bookPrice/2):bookPrice;
+priceBox.innerHTML=offer?`<span class="old">₹${bookPrice}</span> <span class="new">₹${finalPrice}</span><span class="offer">First Service 50% OFF</span><p style="margin:8px 0 0;color:#555;font-size:13px">Service price only. Pay after the service is completed.</p>`
+:`<span class="new">₹${bookPrice}</span><p style="margin:8px 0 0;color:#555;font-size:13px">Service price only. Pay after the service is completed.</p>`}
+function openBook(f){serviceFile=f;service=title(f);bookPrice=price(f);bookName.innerText=service;bookImg.dataset.f="";bookImg.src=f;
+let user=JSON.parse(localStorage.getItem("quiqUser")||"null");
+if(user){custName.value=user.name;custPhone.value=user.phone}
+showPrice();
+let avail=serviceAvailable();
+notAvail.style.display=avail?"none":"block";confirmBtn.disabled=!avail;
+bookLoc.innerText=locText.innerText!="Select Location"?locText.innerText:"Location not set. Please set your location on the home page.";
+openEl(bookPage);bookPage.scrollTop=0;
+setTimeout(()=>{let ll=JSON.parse(localStorage.getItem("quiqLatLng")||"null");
+let lat=ll?ll.lat:12.9716,lng=ll?ll.lng:77.5946;
+if(!miniMapObj){miniMapObj=L.map("miniMap",{zoomControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,touchZoom:false}).setView([lat,lng],16);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"OpenStreetMap"}).addTo(miniMapObj);
+miniMarker=L.marker([lat,lng]).addTo(miniMapObj)}
+else{miniMapObj.setView([lat,lng],16);miniMarker.setLatLng([lat,lng])}
+miniMapObj.invalidateSize()},150)}
+custPhone.oninput=showPrice;
+function confirmBook(){if(!serviceAvailable())return;
+let n=custName.value.trim(),p=custPhone.value.trim(),a=custAddress.value.trim();
+let d=bookDate.value.trim()||"Not selected",t=bookTime.value.trim()||"Not selected";
+if(!n||p.length!=10||!a){alert("Please fill name, 10 digit mobile number and full address.");return}
+showPrice();
+let ll=JSON.parse(localStorage.getItem("quiqLatLng")||"null");
+let mapLink=ll?"https://www.google.com/maps?q="+ll.lat+","+ll.lng:"Location not set on map";
+let all=JSON.parse(localStorage.getItem("quiqBookings")||"[]");
+all.unshift({service,name:n,phone:p,location:bookLoc.innerText,address:a,date:d,time:t,price:finalPrice,status:"Confirmed"});
+localStorage.setItem("quiqBookings",JSON.stringify(all));
+let msg="New Booking - Quiq Home Services\n\nService: "+service+"\nPrice: Rs "+finalPrice+"\nName: "+n+"\nMobile: "+p+"\nDate: "+d+"\nTime: "+t+"\nLocation: "+bookLoc.innerText+"\nFull Address: "+a+"\nMap Link: "+mapLink;
+window.open("https://wa.me/919916830081?text="+encodeURIComponent(msg),"_blank");
+alert("Booking Confirmed. Our team will call you shortly.");
+bookings()}
+function bookings(){drawer.classList.remove("open");let all=JSON.parse(localStorage.getItem("quiqBookings")||"[]");
+bookingList.innerHTML=all.length?all.map((b,i)=>`<div class="form"><b>${b.service}</b><p>Status: ${b.status}<br>Price: ₹${b.price||""}<br>Date: ${b.date}<br>Time: ${b.time}<br>Name: ${b.name}<br>Mobile: ${b.phone}<br>Location: ${b.location||""}<br>Address: ${b.address}</p><button class="btn" onclick="cancelBook(${i})">Cancel Booking</button></div>`).join(""):"<p>No booking yet. Book a service from Home.</p>";
+openEl(myPage)}
+function cancelBook(i){let all=JSON.parse(localStorage.getItem("quiqBookings")||"[]");all.splice(i,1);localStorage.setItem("quiqBookings",JSON.stringify(all));bookings()}
+let map,mapLat=12.9716,mapLng=77.5946,mapName="",mapState="";
+function useLoc(){openEl(mapPage);
+let savedLL=JSON.parse(localStorage.getItem("quiqLatLng")||"null");
+if(savedLL){mapLat=savedLL.lat;mapLng=savedLL.lng}
+setTimeout(()=>{if(!map){map=L.map("map",{zoomControl:false}).setView([mapLat,mapLng],17);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"OpenStreetMap"}).addTo(map);
+map.on("moveend",()=>{let c=map.getCenter();mapLat=c.lat;mapLng=c.lng;findAddr()})}
+else map.setView([mapLat,mapLng],17);
+map.invalidateSize();findAddr();if(!savedLL)goMyLoc()},100)}
+function goMyLoc(){if(!navigator.geolocation){mapAddr.innerText="Please Turn On Location in Your Phone";mapSub.innerText="Then press Set My Location.";return}
+mapAddr.innerText="Finding your area...";
+navigator.geolocation.getCurrentPosition(p=>{mapLat=p.coords.latitude;mapLng=p.coords.longitude;if(map)map.setView([mapLat,mapLng],18);findAddr()},
+()=>{mapAddr.innerText="Please Turn On Location in Your Phone";mapSub.innerText="Then press Set My Location."},{enableHighAccuracy:true,timeout:15000})}
+async function findAddr(){mapAddr.innerText="Finding address...";
+try{let r=await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+mapLat+"&lon="+mapLng+"&zoom=18");let d=await r.json();let a=d.address||{};
+mapState=a.state||"";
+mapName=[a.road||a.neighbourhood||a.suburb,a.suburb||a.city_district,a.city||a.town||a.village,a.state,a.postcode].filter((x,i,arr)=>x&&arr.indexOf(x)==i).join(", ")||d.display_name||"Selected Location";
+mapAddr.innerText=mapName;mapSub.innerText=d.display_name||""}
+catch(e){mapName="Selected Location";mapAddr.innerText=mapName;mapSub.innerText=mapLat.toFixed(5)+", "+mapLng.toFixed(5)}}
+function confirmLoc(){let name=mapName||"Selected Location";
+locText.innerText=name;locSub.innerText="Location set from map";
+localStorage.setItem("quiqLocation",name);
+if(mapState)localStorage.setItem("quiqState",mapState);
+localStorage.setItem("quiqLatLng",JSON.stringify({lat:mapLat,lng:mapLng}));
+locPopup.style.display="none";
+closeEl("mapPage")}
+let saved=localStorage.getItem("quiqLocation");if(saved){locText.innerText=saved;locSub.innerText="Saved location"}
+let savedState=localStorage.getItem("quiqState");if(savedState&&stateCities[savedState]){stateSel.value=savedState;setState(savedState)}
+function getProfile(name,phone){let all=JSON.parse(localStorage.getItem("quiqProfiles")||"{}");
+if(!all[phone]){let used=Object.values(all).map(p=>p.id),id;
+do{id="Q"+Math.floor(100000+Math.random()*900000)}while(used.includes(id));
+all[phone]={name,id}}
+else all[phone].name=name;
+localStorage.setItem("quiqProfiles",JSON.stringify(all));
+return all[phone]}
+function openProfile(){drawer.classList.remove("open");let user=JSON.parse(localStorage.getItem("quiqUser")||"null");
+if(!user){loginPage.classList.add("open");return}
+let prof=getProfile(user.name,user.phone);
+let mine=JSON.parse(localStorage.getItem("quiqBookings")||"[]").filter(b=>b.phone==user.phone);
+let offer=firstOffer(user.phone);
+profileBox.innerHTML=`<div class="profRow"><span>Name</span><b>${user.name}</b></div>
+<div class="profRow"><span>Mobile Number</span><b>${user.phone}</b></div>
+<div class="profRow"><span>Customer ID</span><b>${prof.id}</b></div>
+<div class="profRow"><span>Services Booked</span><b>${mine.length}</b></div>
+${mine.length?`<div class="profRow"><span>Last Booking</span><b>${mine[0].service}</b></div>`:""}
+<div class="profRow"><span>Saved Location</span><b>${localStorage.getItem("quiqLocation")||"Not set"}</b></div>
+${offer?`<div class="priceBox"><span class="new">50% OFF</span><p style="margin:8px 0 0;color:#555;font-size:13px">First service offer available for you.</p></div>`:""}
+<button class="btn" style="padding:15px" onclick="bookings()">My Bookings</button>
+<button class="btn" style="padding:15px;background:#fff;color:#111;border:1px solid #ccc" onclick="logout()">Logout</button>`;
+openEl(profilePage);profilePage.scrollTop=0}
+function sendOtp(){if(loginPhone.value.trim().length!=10){alert("Please enter your 10 digit mobile number.");return}
+alert("OTP sent. For testing, your OTP is 1234.")}
+function doLogin(){let n=loginName.value.trim(),p=loginPhone.value.trim(),o=loginOtp.value.trim();
+if(!n||p.length!=10){alert("Please enter your name and 10 digit mobile number.");return}
+if(o!="1234"){alert("Wrong OTP. Please enter the correct OTP.");return}
+getProfile(n,p);
+localStorage.setItem("quiqUser",JSON.stringify({name:n,phone:p}));
+loginPage.classList.remove("open");alert("Welcome to Quiq, "+n+".");checkPopup()}
+function logout(){drawer.classList.remove("open");localStorage.removeItem("quiqUser");loginOtp.value="";locPopup.style.display="none";loginPage.classList.add("open")}
+if(!localStorage.getItem("quiqUser"))loginPage.classList.add("open");else checkPopup();
+</script>
+</body>
+</html>
